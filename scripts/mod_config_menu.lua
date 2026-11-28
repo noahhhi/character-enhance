@@ -597,8 +597,8 @@ local MENU_SETTINGS = {
         group = "general",
         zhName = "标记混乱诅咒药丸",
         enName = "Label Maze Curse Pill",
-        zhInfo = { "持有已鉴定的混乱诅咒药丸时显示标签。" },
-        enInfo = { "Labels an identified Maze Curse pill." },
+        zhInfo = { "在右下角标记已鉴定的混乱诅咒药丸。" },
+        enInfo = { "Labels known Maze Curse pills." },
     },
 }
 

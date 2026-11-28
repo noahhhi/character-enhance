@@ -318,8 +318,9 @@
 <a id="maze-curse-pill-label"></a>
 ## Label Maze Curse Pill
 
-- Holding an identified `???` pill shows **Maze Curse** above its holder. Unknown
-  pills stay hidden until identified. The General menu toggle applies immediately.
+- Holding an identified `???` pill adds **Maze Curse** next to the primary
+  pocket slot in the lower-right HUD. Unidentified pills still show `???`.
+  The General menu toggle applies immediately.
 
 <a id="zodiac-floor-item"></a>
 ## Zodiac Floor Item
