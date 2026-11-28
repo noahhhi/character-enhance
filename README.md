@@ -318,9 +318,9 @@
 <a id="maze-curse-pill-label"></a>
 ## Label Maze Curse Pill
 
-- Holding an identified `???` pill adds **Maze Curse** next to the primary
-  pocket slot in the lower-right HUD. Unidentified pills still show `???`.
-  The General menu toggle applies immediately.
+- The primary pocket slot shows **Maze Curse** in place of the identified
+  pill’s `???` name, using the MCM language. Unidentified pills still show
+  `???`. The General menu toggle applies immediately.
 
 <a id="zodiac-floor-item"></a>
 ## Zodiac Floor Item
