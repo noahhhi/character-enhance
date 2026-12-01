@@ -523,20 +523,6 @@ local MENU_SETTINGS = {
         },
     },
     {
-        key = "zodiacFloorItemDisplay",
-        group = "item",
-        zhName = "显示黄道十二宫层效果",
-        enName = "Show Zodiac's Floor Item",
-        zhInfo = {
-            "在原版黄道十二宫旁显示无属性灰色道具。",
-            "My Stuff 说明本层星座效果与黄道十二宫。",
-        },
-        enInfo = {
-            "Shows a gray marker beside Zodiac.",
-            "My Stuff lists this floor's sign effect.",
-        },
-    },
-    {
         key = "mrMeCyclingPedestalFix",
         group = "item",
         zhName = "自我先生轮换底座修复",
@@ -591,14 +577,6 @@ local MENU_SETTINGS = {
             "Over 32: excess laser damage is lost.",
             "Default OFF; enemy lasers stay vanilla.",
         },
-    },
-    {
-        key = "mazeCursePillLabel",
-        group = "general",
-        zhName = "标记混乱诅咒药丸",
-        enName = "Label Maze Curse Pill",
-        zhInfo = { "在右下角标记已鉴定的混乱诅咒药丸。" },
-        enInfo = { "Labels known Maze Curse pills." },
     },
 }
 

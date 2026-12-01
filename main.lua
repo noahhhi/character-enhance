@@ -30,8 +30,6 @@ local DEFAULT_SETTINGS = {
     conjoinedFamiliarComponents = true,
     ocularRiftSoundFix = true,
     pillRewindIdentification = true,
-    mazeCursePillLabel = true,
-    zodiacFloorItemDisplay = true,
     couponSteamSale = true,
     cubeBabyRoomPosition = true,
     habitSharpPlugSynergy = true,
@@ -247,10 +245,6 @@ local OcularRiftSoundModule = include("scripts/ocular_rift_sound")
 local PillRewindIdentificationModule = include(
     "scripts/pill_rewind_identification"
 )
-local MazeCursePillLabel = include("scripts/maze_curse_pill_label")
-local ZodiacFloorItemDisplayModule = include(
-    "scripts/zodiac_floor_item_display"
-)
 local CouponSteamSaleModule = include("scripts/coupon_steam_sale")
 local CubeBabyRoomPositionModule = include(
     "scripts/cube_baby_room_position"
@@ -376,11 +370,6 @@ Context:RegisterModule(
     "pillRewindIdentification",
     PillRewindIdentificationModule.New(Context)
 )
-MazeCursePillLabel.New(Context)
-Context:RegisterModule(
-    "zodiacFloorItemDisplay",
-    ZodiacFloorItemDisplayModule.New(Context)
-)
 Context:RegisterModule(
     "couponSteamSale",
     CouponSteamSaleModule.New(Context)
@@ -419,7 +408,6 @@ if Game():GetFrameCount() > 0 then
         "kidsDrawingFormFix",
         "conjoinedFamiliarComponents",
         "pillRewindIdentification",
-        "zodiacFloorItemDisplay",
         "couponSteamSale",
         "voidMegaMushAnimation",
         "laserSpamFpsGuard",
