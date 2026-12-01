@@ -2,6 +2,7 @@ local ModConfigMenuModule = {}
 ModConfigMenuModule.__index = ModConfigMenuModule
 
 local CATEGORY = "Character Enhance"
+local EXTENSION_API = "CHARACTER_ENHANCE_MCM_EXTENSIONS_V1"
 local LANGUAGE_SETTING_KEY = "menuLanguage"
 local LANGUAGE_ZH = 1
 local LANGUAGE_EN = 2
@@ -14,6 +15,7 @@ local SUBCATEGORY = {
     taintedBlueBaby = 6,
     taintedEden = 7,
     bethany = 8,
+    extensions = 9,
 }
 local SUBCATEGORY_ORDER = {
     "general",
@@ -24,6 +26,7 @@ local SUBCATEGORY_ORDER = {
     "taintedBlueBaby",
     "taintedEden",
     "bethany",
+    "extensions",
 }
 local TMTRAINER_CHANCE_KEY = "rerollTmtrainerChance"
 local SHIELD_VISUAL_STYLE_KEY = "bethanyShieldVisualStyle"
@@ -72,6 +75,7 @@ local TEXT = {
             taintedBlueBaby = "里蓝人",
             taintedEden = "里伊甸",
             bethany = "伯大尼",
+            extensions = "拓展",
         },
         languageInfo = {
             "选择菜单语言。",
@@ -93,6 +97,7 @@ local TEXT = {
             taintedBlueBaby = "T-Blue Baby",
             taintedEden = "T-Eden",
             bethany = "Bethany",
+            extensions = "Extensions",
         },
         languageInfo = {
             "Choose the menu language.",
@@ -523,20 +528,6 @@ local MENU_SETTINGS = {
         },
     },
     {
-        key = "zodiacFloorItemDisplay",
-        group = "item",
-        zhName = "显示黄道十二宫层效果",
-        enName = "Show Zodiac's Floor Item",
-        zhInfo = {
-            "在原版黄道十二宫旁显示无属性灰色道具。",
-            "My Stuff 说明本层星座效果与黄道十二宫。",
-        },
-        enInfo = {
-            "Shows a gray marker beside Zodiac.",
-            "My Stuff lists this floor's sign effect.",
-        },
-    },
-    {
         key = "mrMeCyclingPedestalFix",
         group = "item",
         zhName = "自我先生轮换底座修复",
@@ -600,8 +591,10 @@ function ModConfigMenuModule.New(context)
         IsSetup = false,
         CreatedGroups = {},
         SubcategoryIds = {},
+        Extensions = {},
     }, ModConfigMenuModule)
 
+    self:PublishExtensionApi()
     self.SetupRetryCallback = function()
         if self:TrySetup() then
             self.Context.Mod:RemoveCallback(
@@ -619,6 +612,80 @@ function ModConfigMenuModule.New(context)
     end
 
     return self
+end
+
+function ModConfigMenuModule:PublishExtensionApi()
+    local api = {
+        GetLanguage = function() return self:GetLanguage() end,
+        Register = function(id, extension)
+            if type(id) ~= "string" or type(extension) ~= "table"
+                or type(extension.enName) ~= "string" or type(extension.zhName) ~= "string"
+                or type(extension.GetEnabled) ~= "function"
+                or type(extension.SetEnabled) ~= "function"
+            then
+                return false
+            end
+            if self.Extensions[id] ~= extension then
+                self.Extensions[id] = extension
+                if self.IsSetup then self:TrySetup() end
+            end
+            return true
+        end,
+        Unregister = function(id, extension)
+            if self.Extensions[id] ~= extension then return end
+            self.Extensions[id] = nil
+            if self.IsSetup then self:TrySetup() end
+        end,
+    }
+    _G[EXTENSION_API] = api
+    if ModCallbacks.MC_PRE_MOD_UNLOAD then
+        self.Context.Mod:AddCallback(ModCallbacks.MC_PRE_MOD_UNLOAD, function(_, unloading)
+            if unloading and unloading ~= self.Context.Mod then return end
+            if _G[EXTENSION_API] == api then _G[EXTENSION_API] = nil end
+        end)
+    end
+    if Isaac and Isaac.RunCallback then Isaac.RunCallback(EXTENSION_API, api) end
+end
+
+function ModConfigMenuModule:AddExtensions(menu)
+    local group = "extensions"
+    local ids = {}
+    for id in pairs(self.Extensions) do ids[#ids + 1] = id end
+    table.sort(ids)
+    if #ids == 0 then
+        self.CreatedGroups[group] = nil
+        self.SubcategoryIds[group] = nil
+        return
+    end
+
+    self.CreatedGroups[group] = true
+    for _, id in ipairs(ids) do
+        local extension = self.Extensions[id]
+        menu.AddSetting(CATEGORY, self:GetSubcategory(menu, group), {
+            Type = menu.OptionType.BOOLEAN,
+            Default = extension.Default ~= false,
+            CurrentSetting = extension.GetEnabled,
+            OnChange = function(value)
+                if not extension.IsAvailable or extension.IsAvailable() then
+                    extension.SetEnabled(value)
+                end
+            end,
+            Display = function()
+                local text = self:GetText()
+                local name = self:GetLanguage() == "en" and extension.enName or extension.zhName
+                if extension.IsAvailable and not extension.IsAvailable() then
+                    local unavailable = self:GetLanguage() == "en" and "N/A" or "不可用"
+                    return name .. ": " .. unavailable
+                end
+                return name .. ": " .. (extension.GetEnabled() and text.enabled or text.disabled)
+            end,
+            Info = function()
+                if self:GetLanguage() == "en" then return extension.enInfo end
+                return extension.zhInfo
+            end,
+        })
+    end
+    self:RememberSubcategory(menu, group)
 end
 
 function ModConfigMenuModule:GetLanguage()
@@ -1039,6 +1106,7 @@ function ModConfigMenuModule:TrySetup()
     self:AddShieldPreview(menu, "sound", 99)
 
     self:AddTmtrainerChance(menu)
+    self:AddExtensions(menu)
 
     self:UpdateSubcategoryNames(menu)
 

@@ -36,7 +36,6 @@
   <a href="#conjoined-familiar-components">Conjoined Familiar Components</a> •
   <a href="#ocular-rift-sound-fix">Ocular Rift Sound Fix</a> •
   <a href="#pill-rewind-fix">Pill Rewind Fix</a> •
-  <a href="#zodiac-floor-item">Zodiac Floor Item</a> •
   <a href="#mod-config-menu">Mod Config Menu</a> •
   <a href="#installation">Installation</a>
 </p>
@@ -314,31 +313,13 @@
   its effect identified in the built-in Item Descriptions and the bottom-right
   HUD instead of changing it back to `???`.
 
-<a id="zodiac-floor-item"></a>
-## Zodiac Floor Item
-
-- After Zodiac is picked up, its original tracker icon remains and an inert gray
-  item beside it shows the current one of its twelve sign effects. Vanilla
-  Zodiac alone supplies the matching ability. On every new floor, including
-  console `stage` transitions, the old marker is replaced with the current sign
-  through the standard tracker without removing or reacquiring Zodiac or any
-  other real item. Refreshed markers follow the tracker's normal newest-item
-  ordering. Display-only markers are excluded from Death Certificate rooms.
-- The marker's pause-menu **My Stuff** page lists the current sign's effects,
-  followed by a blank line and Zodiac's random-effect/floor-reroll explanation.
-  Repentance+ currently mispositions custom death-item thumbnails in the left
-  inventory grid, so that small slot is left empty instead of overlapping a
-  different item; the page icon and description remain available.
-- Before a supported full-inventory reroll or Reverse Stars, the inert marker is
-  removed so only the real Zodiac participates. If Zodiac remains afterward,
-  the current floor marker returns automatically.
-
 <a id="mod-config-menu"></a>
 ## [Mod Config Menu Impure](https://steamcommunity.com/sharedfiles/filedetails/?id=3701683951)
 
 The first option selects English (default) or Simplified Chinese. Only the
 selected language is displayed, and the choice is saved independently from
-gameplay settings.
+gameplay settings. Compatible add-ons appear in the **Extensions** tab when
+installed.
 
 All thirty-six gameplay settings remain independently configurable:
 
@@ -356,28 +337,27 @@ All thirty-six gameplay settings remain independently configurable:
 12. More Conjoined Components
 13. Ocular Rift Sound Fix
 14. Pill Rewind Fix
-15. Show Zodiac's Floor Item
-16. Mr. ME! Cycling Pedestal Fix
-17. Habit + Sharp Plug Synergy
-18. Cube Baby Room Placement
-19. Laser Spam FPS Guard
-20. Keep 1.00x Damage Multiplier
-21. Keep Dead Bird Active
-22. Eden Starting Passive Choice
-23. Eden's Blessing Choice
-24. Starting Wooden Cross
-25. Blue Baby Deal Prices
-26. Poop Queue Overflow Fix
-27. Keep Health on Reroll
-28. Keep Absorbed Stats
-29. Reveal Pills with Rerolled PHD
-30. Esau Jr. Pickup Effects
-31. TMTRAINER Reroll Chance
-32. Double Soul Charges
-33. Soul Charge Shield
-34. Shield Effects
-35. Gello Wisp Orbit Fix
-36. Explosion-proof Wisps
+15. Mr. ME! Cycling Pedestal Fix
+16. Habit + Sharp Plug Synergy
+17. Cube Baby Room Placement
+18. Laser Spam FPS Guard
+19. Keep 1.00x Damage Multiplier
+20. Keep Dead Bird Active
+21. Eden Starting Passive Choice
+22. Eden's Blessing Choice
+23. Starting Wooden Cross
+24. Blue Baby Deal Prices
+25. Poop Queue Overflow Fix
+26. Keep Health on Reroll
+27. Keep Absorbed Stats
+28. Reveal Pills with Rerolled PHD
+29. Esau Jr. Pickup Effects
+30. TMTRAINER Reroll Chance
+31. Double Soul Charges
+32. Soul Charge Shield
+33. Shield Effects
+34. Gello Wisp Orbit Fix
+35. Explosion-proof Wisps
 
 Options are grouped under the tabs `General`, `Item`, `Eve`, `Eden`, `T-Lost`,
 `T-Blue Baby`, `T-Eden`, and `Bethany`. Collectible- and trinket-focused fixes
