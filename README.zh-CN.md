@@ -191,7 +191,7 @@
 <a id="mod-config-menu"></a>
 ## [Mod Config Menu Impure](https://steamcommunity.com/sharedfiles/filedetails/?id=3701683951) / 配置菜单
 
-第一个选项用于选择默认的 English 或简体中文。菜单每次只显示所选语言，语言选择与游戏功能设置分别保存。
+第一个选项用于选择默认的 English 或简体中文。菜单每次只显示所选语言，语言选择与游戏功能设置分别保存。兼容拓展安装后会出现在「拓展」页。
 
 三十六项游戏功能可以独立配置：
 

@@ -318,7 +318,8 @@
 
 The first option selects English (default) or Simplified Chinese. Only the
 selected language is displayed, and the choice is saved independently from
-gameplay settings.
+gameplay settings. Compatible add-ons appear in the **Extensions** tab when
+installed.
 
 All thirty-six gameplay settings remain independently configurable:
 
