@@ -90,6 +90,74 @@ local function RestoreSharedStartingHearts(player, getter, adder, retained, amou
     end
 end
 
+local function IsBlackHeartAt(mask, unit)
+    return mask & (1 << (unit // 2)) ~= 0
+end
+
+local function CountOrdinarySoulHearts(units, blackMask)
+    local ordinary = 0
+
+    for unit = 0, units - 1, 2 do
+        if not IsBlackHeartAt(blackMask, unit) then
+            ordinary = ordinary + math.min(2, units - unit)
+        end
+    end
+
+    return ordinary
+end
+
+local function AppendSoulLayout(player, units, blackMask)
+    local unit = player:GetSoulHearts()
+
+    while unit < units do
+        local amount = math.min(2 - unit % 2, units - unit)
+
+        if IsBlackHeartAt(blackMask, unit) then
+            player:AddBlackHearts(amount)
+        else
+            player:AddSoulHearts(amount)
+        end
+
+        unit = unit + amount
+    end
+end
+
+local function RestoreStartingSoulLayout(player, units, blackMask)
+    local currentUnits = player:GetSoulHearts()
+    local currentMask = player:GetBlackHearts()
+    local commonUnits = math.min(units, currentUnits)
+
+    for unit = 0, commonUnits - 1, 2 do
+        if IsBlackHeartAt(currentMask, unit) ~= IsBlackHeartAt(blackMask, unit) then
+            commonUnits = unit
+            break
+        end
+    end
+
+    -- Keep a soul-only player alive if exchanging the entire heart row.
+    local supportHeart = commonUnits == 0 and currentUnits > 0 and units > 0
+        and player:GetHearts() == 0 and player:GetBoneHearts() == 0
+    local temporaryRedHeart = supportHeart and player:GetMaxHearts() > 0
+    if temporaryRedHeart then
+        player:AddHearts(1)
+    elseif supportHeart then
+        player:AddBoneHearts(1)
+    end
+
+    if currentUnits > commonUnits then
+        player:AddSoulHearts(commonUnits - currentUnits)
+    end
+    AppendSoulLayout(player, units, blackMask)
+
+    if temporaryRedHeart then
+        player:AddHearts(-1)
+    elseif supportHeart then
+        player:AddBoneHearts(-1)
+        -- A temporary container can take up a slot on a full health bar.
+        AppendSoulLayout(player, units, blackMask)
+    end
+end
+
 local function IsSecretEntrance(door)
     return door.TargetRoomType == RoomType.ROOM_SECRET
         or door.TargetRoomType == RoomType.ROOM_SUPERSECRET
@@ -586,6 +654,7 @@ function EdenChoicesModule:CaptureStartingHealth(player)
         hearts = player:GetHearts(),
         maxHearts = player:GetMaxHearts(),
         soulHearts = player:GetSoulHearts(),
+        blackHearts = player:GetBlackHearts(),
         boneHearts = player:GetBoneHearts(),
         rottenHearts = player:GetRottenHearts(),
         brokenHearts = player:GetBrokenHearts(),
@@ -1254,9 +1323,8 @@ function EdenChoicesModule:RestoreStartingHealth(
         maxHearts,
         health.hearts + GetConfigGrant(activeConfig, "AddHearts")
     )
-    local soulHearts = health.soulHearts
-        + GetConfigGrant(activeConfig, "AddSoulHearts")
-    local blackHearts = GetConfigGrant(activeConfig, "AddBlackHearts")
+    local activeSoulHearts = GetConfigGrant(activeConfig, "AddSoulHearts")
+    local activeBlackHearts = GetConfigGrant(activeConfig, "AddBlackHearts")
     local unobservedTrinket = TrinketsChanged(player, retained)
 
     -- These counters have their own baseline. Native starting trinket pickup
@@ -1280,32 +1348,33 @@ function EdenChoicesModule:RestoreStartingHealth(
             player, "GetHearts", "AddHearts", hearts,
             GetConfigGrant(passiveConfig, "AddHearts")
         )
-        RestoreSharedStartingHearts(
-            player, "GetSoulHearts", "AddSoulHearts", soulHearts + blackHearts,
-            GetConfigGrant(passiveConfig, "AddSoulHearts")
-                + GetConfigGrant(passiveConfig, "AddBlackHearts")
+        -- Preserve extra ordinary Soul Hearts when their source is unclear.
+        -- Native starting trinkets cannot give regular Eden Black Hearts on
+        -- pickup. Count those separately, including engine-only item grants.
+        local ordinary = CountOrdinarySoulHearts(
+            player:GetSoulHearts(), player:GetBlackHearts()
         )
-        return
+        local baselineOrdinary = CountOrdinarySoulHearts(
+            health.soulHearts, health.blackHearts
+        )
+        activeSoulHearts = math.max(
+            activeSoulHearts,
+            ordinary - baselineOrdinary - GetConfigGrant(passiveConfig, "AddSoulHearts")
+        )
+    else
+        AddDifference(player, "GetMaxHearts", "AddMaxHearts", maxHearts, false)
+        AddDifference(player, "GetHearts", "AddHearts", hearts)
     end
 
-    AddDifference(player, "GetMaxHearts", "AddMaxHearts", maxHearts, false)
-    AddDifference(player, "GetHearts", "AddHearts", hearts)
-
-    -- Vanilla Eden's initial heart roll contains no Black Hearts.
-    if blackHearts == 0 then
-        AddDifference(player, "GetSoulHearts", "AddSoulHearts", soulHearts)
-        if player:GetBlackHearts() == 0 then
-            return
+    local beforeActiveBlack = health.soulHearts + activeSoulHearts
+    local total = beforeActiveBlack + activeBlackHearts
+    local blackMask = health.blackHearts
+    if activeBlackHearts > 0 then
+        for index = beforeActiveBlack // 2, (total - 1) // 2 do
+            blackMask = blackMask | (1 << index)
         end
     end
-
-    player:AddSoulHearts(-player:GetSoulHearts())
-    if soulHearts > 0 then
-        player:AddSoulHearts(soulHearts)
-    end
-    if blackHearts > 0 then
-        player:AddBlackHearts(blackHearts)
-    end
+    RestoreStartingSoulLayout(player, total, blackMask)
 end
 
 function EdenChoicesModule:RemoveStartingPassive(player, collectible, baseline)
