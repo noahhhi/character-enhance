@@ -900,15 +900,6 @@ function RerollHealthModule:OnPlayerInit(player)
     end
 end
 
-function RerollHealthModule:PrepareZodiacForFullInventoryReroll(player)
-    local zodiacModule = self.Context.Modules
-        and self.Context.Modules.zodiacFloorItemDisplay
-
-    if zodiacModule and zodiacModule.PrepareForFullInventoryReroll then
-        zodiacModule:PrepareForFullInventoryReroll(player)
-    end
-end
-
 function RerollHealthModule:QueueRestore(
     player,
     damageAmount,
@@ -1063,7 +1054,6 @@ function RerollHealthModule:OnPlayerEffectUpdate(player)
 
     if self.DiceRoomFace == 1 then
         local key = self:GetPlayerKey(player)
-        self:PrepareZodiacForFullInventoryReroll(player)
         self:QueueRestore(
             player,
             nil,
@@ -1079,7 +1069,6 @@ function RerollHealthModule:OnPlayerEffectUpdate(player)
     for playerIndex = 0, game:GetNumPlayers() - 1 do
         local affectedPlayer = Isaac.GetPlayer(playerIndex)
         local key = self:GetPlayerKey(affectedPlayer)
-        self:PrepareZodiacForFullInventoryReroll(affectedPlayer)
         self:QueueRestore(
             affectedPlayer,
             nil,
@@ -1135,7 +1124,6 @@ function RerollHealthModule:OnNewLevel()
         local player = Isaac.GetPlayer(playerIndex)
 
         if player:GetCollectibleNum(MISSING_NO, true) > 0 then
-            self:PrepareZodiacForFullInventoryReroll(player)
             self:QueueRestore(player, nil)
         end
     end
@@ -1174,7 +1162,6 @@ function RerollHealthModule:OnUseCard(card, player)
         -- retained as the common completion point without replacing vanilla.
         return
     elseif card == REVERSE_WHEEL_OF_FORTUNE then
-        self:PrepareZodiacForFullInventoryReroll(player)
         self:QueueRestore(player, nil)
     end
 end
@@ -1290,21 +1277,11 @@ function RerollHealthModule:OnPostGetCollectible(
 end
 
 function RerollHealthModule:OnPreUseItem(collectibleType, player)
-    local zodiacModule = self.Context.Modules
-        and self.Context.Modules.zodiacFloorItemDisplay
-
-    if zodiacModule and zodiacModule.IsInternalNativeReroll
-        and zodiacModule:IsInternalNativeReroll(player)
-    then
-        return
-    end
-
     if DIRECT_REROLL_ITEMS[collectibleType] then
         -- D Infinity's D4/D100 faces, Void and Metronome dispatch the selected
         -- vanilla active effect through this callback too. Handling the inner
         -- D4/D100 callback covers those paths without affecting D Infinity's
         -- pedestal-only or stat-only faces.
-        self:PrepareZodiacForFullInventoryReroll(player)
         self:QueueRestore(player, nil)
     elseif collectibleType == VOID then
         self:QueueAbsorption(player, "void")
@@ -1424,7 +1401,6 @@ function RerollHealthModule:OnEntityTakeDamage(entity, amount, flags, source)
         return
     end
 
-    self:PrepareZodiacForFullInventoryReroll(player)
     self:QueueRestore(player, amount)
 end
 
