@@ -481,6 +481,20 @@ local MENU_SETTINGS = {
         },
     },
     {
+        key = "kidsDrawingNativeFix",
+        group = "item",
+        zhName = "儿童涂鸦：原版已修复",
+        enName = "Kid's Drawing: Native Fix Present",
+        zhInfo = {
+            "只在确认游戏原版修复后开启。",
+            "本局暂停模块；重新启用需开新局。",
+        },
+        enInfo = {
+            "Enable only on a verified fixed build.",
+            "Suspends for this run; start fresh to undo.",
+        },
+    },
+    {
         key = "conjoinedFamiliarComponents",
         group = "item",
         zhName = "扩充连体！套装组件",
@@ -728,7 +742,7 @@ function ModConfigMenuModule:AddBoolean(menu, setting)
     self.CreatedGroups[setting.group] = true
     menu.AddSetting(CATEGORY, self:GetSubcategory(menu, setting.group), {
         Type = menu.OptionType.BOOLEAN,
-        Default = true,
+        Default = self.Context.Defaults[setting.key],
         CurrentSetting = function()
             return self.Context:IsEnabled(setting.key)
         end,

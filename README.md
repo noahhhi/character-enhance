@@ -287,6 +287,24 @@
   counts with a normal copy and three with a golden copy. A golden Kid's
   Drawing with Mom's Box therefore triggers the Guppy transformation directly.
 
+- **Native fix present** (default off): the Christmas 2026 game update reports
+  corrected Guppy multipliers for Golden Kid's Drawing and Mom's Box. No
+  reliable stock Lua API was found for identifying the running executable build
+  or reading its form counter. After testing the stock executable, explicitly
+  turn this option on in MCM before starting a fresh run on a confirmed fixed
+  version. It suppresses this module's synthetic additions **and** reversals,
+  including when continuing a run that has legacy contribution data. Switching
+  the option back off takes effect on the next fresh run, not a continued one.
+  This does not repair existing save state or prove that either normal or golden
+  Kid's Drawing is fixed in your executable. Leave off on unverified older
+  builds (including the separate REPENTOGON runtime).
+- Validation on stock 1.9.7.22.J527, then with only this module enabled:
+  use disposable fresh runs with no other Guppy sources; check ordinary
+  Kid's Drawing + Mom's Box (should count 2, not transform), golden + Mom's
+  Box (3, transform), and ordinary without Mom's Box (1). Repeat with Native
+  Fix Present enabled. Do not test by changing an ongoing save. See the
+  [official notes](https://steamcommunity.com/app/250900/allnews/).
+
 <a id="conjoined-familiar-components"></a>
 ## Conjoined Familiar Components
 
