@@ -2,6 +2,7 @@ local KidsDrawingFormModule = {}
 KidsDrawingFormModule.__index = KidsDrawingFormModule
 
 local SETTING_KEY = "kidsDrawingFormFix"
+local NATIVE_FIX_KEY = "kidsDrawingNativeFix"
 local KIDS_DRAWING = TrinketType.TRINKET_KIDS_DRAWING
 local MOMS_BOX = CollectibleType.COLLECTIBLE_MOMS_BOX
 local GUPPYS_TAIL = CollectibleType.COLLECTIBLE_GUPPYS_TAIL
@@ -14,6 +15,7 @@ function KidsDrawingFormModule.New(context)
         Applied = {},
         RunSeed = nil,
         RunActive = false,
+        NativeSuspended = false,
     }, KidsDrawingFormModule)
 
     self:OnSaveDataLoaded(context:GetSavedModuleData(SETTING_KEY))
@@ -53,6 +55,8 @@ function KidsDrawingFormModule:SanitizeSavedData(savedData)
     then
         result.runSeed = math.floor(runSeed)
     end
+
+    result.nativeSuspended = savedData.nativeSuspended == true
 
     if type(savedData.applied) ~= "table" then
         return result
@@ -143,7 +147,7 @@ function KidsDrawingFormModule:RemoveContribution(player)
 end
 
 function KidsDrawingFormModule:ReconcilePlayer(player, playerIndex)
-    if not self.RunActive or playerIndex == nil then
+    if not self.RunActive or self.NativeSuspended or playerIndex == nil then
         return false
     end
 
@@ -167,7 +171,7 @@ function KidsDrawingFormModule:ReconcilePlayer(player, playerIndex)
 end
 
 function KidsDrawingFormModule:ReconcileAll()
-    if not self.RunActive then
+    if not self.RunActive or self.NativeSuspended then
         return false
     end
 
@@ -189,8 +193,16 @@ function KidsDrawingFormModule:OnGameStarted(isContinued)
     self.RunSeed = self:GetRunSeed()
     self.RunActive = true
     self:LoadApplied(isContinued)
+    -- Native mode never adds OR reverses a synthetic contribution. A continued
+    -- run may carry legacy ownership data, but cannot prove which game build
+    -- created its current counter. Preserve the ledger, not a guessed delta.
+    local resumedSuspension = isContinued
+        and self.PreservedData.runSeed == self.RunSeed
+        and self.PreservedData.nativeSuspended == true
+    self.NativeSuspended = self.Context.Settings[NATIVE_FIX_KEY] == true
+        or resumedSuspension == true
 
-    if self:ReconcileAll() or not isContinued then
+    if self:ReconcileAll() or not isContinued or self.NativeSuspended then
         -- SaveData is safe here and keeps hot reloads from applying the same
         -- synthetic form contribution twice.
         self.Context:Save()
@@ -198,7 +210,7 @@ function KidsDrawingFormModule:OnGameStarted(isContinued)
 end
 
 function KidsDrawingFormModule:OnPlayerEffectUpdate(player)
-    if not self.RunActive then
+    if not self.RunActive or self.NativeSuspended then
         return
     end
 
@@ -211,7 +223,15 @@ function KidsDrawingFormModule:OnPlayerEffectUpdate(player)
     end
 end
 
-function KidsDrawingFormModule:OnSettingChanged()
+function KidsDrawingFormModule:OnSettingChanged(value, settingKey)
+    if settingKey == NATIVE_FIX_KEY and value == true and self.RunActive then
+        -- Once native mode is selected during a run, defer any return to
+        -- legacy mutations until a fresh run, including after a hot reload.
+        self.NativeSuspended = true
+        self.Context:Save()
+        return
+    end
+
     if self:ReconcileAll() then
         self.Context:Save()
     end
@@ -228,6 +248,7 @@ function KidsDrawingFormModule:GetSaveData()
     return {
         runSeed = self.RunSeed,
         applied = self.Applied,
+        nativeSuspended = self.NativeSuspended,
     }
 end
 

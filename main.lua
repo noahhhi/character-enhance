@@ -27,8 +27,10 @@ local DEFAULT_SETTINGS = {
     mrMeCyclingPedestalFix = true,
     voidMegaMushAnimation = true,
     kidsDrawingFormFix = true,
+    kidsDrawingNativeFix = false,
     conjoinedFamiliarComponents = true,
     ocularRiftSoundFix = true,
+    ocularRiftNativeFix = false,
     pillRewindIdentification = true,
     zodiacFloorItemDisplay = true,
     couponSteamSale = true,
@@ -361,6 +363,10 @@ Context:RegisterModule(
 Context:RegisterModule(
     "kidsDrawingFormFix",
     KidsDrawingFormModule.New(Context)
+)
+Context:RegisterSettingHandler(
+    "kidsDrawingNativeFix",
+    Context.Modules.kidsDrawingFormFix
 )
 Context:RegisterModule(
     "conjoinedFamiliarComponents",

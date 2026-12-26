@@ -481,6 +481,20 @@ local MENU_SETTINGS = {
         },
     },
     {
+        key = "kidsDrawingNativeFix",
+        group = "item",
+        zhName = "儿童涂鸦：原版已修复",
+        enName = "Kid's Drawing: Native Fix Present",
+        zhInfo = {
+            "只在确认游戏原版修复后开启。",
+            "本局暂停模块；重新启用需开新局。",
+        },
+        enInfo = {
+            "Enable only on a verified fixed build.",
+            "Suspends for this run; start fresh to undo.",
+        },
+    },
+    {
         key = "conjoinedFamiliarComponents",
         group = "item",
         zhName = "扩充连体！套装组件",
@@ -506,6 +520,20 @@ local MENU_SETTINGS = {
         enInfo = {
             "Stops false Ocular Rift firing sounds.",
             "Covers Finger! and similar effects.",
+        },
+    },
+    {
+        key = "ocularRiftNativeFix",
+        group = "item",
+        zhName = "邪眼裂口：原版已修复",
+        enName = "Ocular Rift: Native Fix Present",
+        zhInfo = {
+            "只在确认游戏原版修复后开启。",
+            "直接使用原版音效，不停止音效。",
+        },
+        enInfo = {
+            "Enable only on a verified fixed build.",
+            "Leaves all sound handling to the game.",
         },
     },
     {
@@ -728,7 +756,7 @@ function ModConfigMenuModule:AddBoolean(menu, setting)
     self.CreatedGroups[setting.group] = true
     menu.AddSetting(CATEGORY, self:GetSubcategory(menu, setting.group), {
         Type = menu.OptionType.BOOLEAN,
-        Default = true,
+        Default = self.Context.Defaults[setting.key],
         CurrentSetting = function()
             return self.Context:IsEnabled(setting.key)
         end,
