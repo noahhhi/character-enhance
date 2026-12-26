@@ -30,6 +30,7 @@ local DEFAULT_SETTINGS = {
     kidsDrawingNativeFix = false,
     conjoinedFamiliarComponents = true,
     ocularRiftSoundFix = true,
+    ocularRiftNativeFix = false,
     pillRewindIdentification = true,
     zodiacFloorItemDisplay = true,
     couponSteamSale = true,

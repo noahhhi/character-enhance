@@ -523,6 +523,20 @@ local MENU_SETTINGS = {
         },
     },
     {
+        key = "ocularRiftNativeFix",
+        group = "item",
+        zhName = "邪眼裂口：原版已修复",
+        enName = "Ocular Rift: Native Fix Present",
+        zhInfo = {
+            "只在确认游戏原版修复后开启。",
+            "直接使用原版音效，不停止音效。",
+        },
+        enInfo = {
+            "Enable only on a verified fixed build.",
+            "Leaves all sound handling to the game.",
+        },
+    },
+    {
         key = "pillRewindIdentification",
         group = "general",
         zhName = "药丸回溯识别修复",

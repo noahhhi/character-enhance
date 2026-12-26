@@ -2,6 +2,7 @@ local OcularRiftSoundModule = {}
 OcularRiftSoundModule.__index = OcularRiftSoundModule
 
 local SETTING_KEY = "ocularRiftSoundFix"
+local NATIVE_FIX_KEY = "ocularRiftNativeFix"
 local OCULAR_RIFT = CollectibleType.COLLECTIBLE_OCULAR_RIFT
 local OCULAR_RIFT_SHOOT_SOUND = SoundEffect.SOUND_OCCULAR_RIFT_SHOOT
 local LEGITIMATE_SHOT_GRACE_FRAMES = 8
@@ -84,7 +85,9 @@ function OcularRiftSoundModule:OnGameStarted()
 end
 
 function OcularRiftSoundModule:OnPostUpdate()
-    if not self.Context:IsEnabled(SETTING_KEY) then
+    if self.Context.Settings[NATIVE_FIX_KEY] == true
+        or not self.Context:IsEnabled(SETTING_KEY)
+    then
         return
     end
 

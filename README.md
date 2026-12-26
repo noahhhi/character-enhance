@@ -325,6 +325,15 @@
   such as Finger! no longer replay Ocular Rift's shoot sound. Actual fired
   tears and the portal sound retain vanilla behavior.
 
+- **Native fix present** (default off): the Christmas 2026 game update
+  reports a fix for repeated Ocular Rift sound effects. Enable this option
+  only after verifying the relevant passive-source case on your actual game
+  executable. This bypasses the mod's sound suppression without changing the
+  existing main toggle. On a disposable run compare idle Finger! + Ocular Rift,
+  legitimate fired tears and portal sounds with the mod off, legacy fix on, and
+  native mode on. The official note is not a guarantee that every passive source
+  is fixed; keep the legacy mode available on older or unverified game builds.
+
 <a id="pill-rewind-fix"></a>
 ## Pill Rewind Fix
 

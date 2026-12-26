@@ -87,3 +87,25 @@ reload:OnGameStarted(false)
 eq(adds, 2, "fresh native no add")
 eq(removes, 2, "fresh native no reverse")
 print("Kid's Drawing native compatibility tests passed")
+
+local Ocular = dofile("scripts/ocular_rift_sound.lua")
+local soundCtx = context({ocularRiftSoundFix = true, ocularRiftNativeFix = false})
+local sound = Ocular.New(soundCtx)
+sound:OnGameStarted()
+sound:OnPostUpdate()
+eq(stops, 1, "legacy idle sound filtered")
+soundCtx.Settings.ocularRiftNativeFix = true
+sound:OnPostUpdate()
+eq(stops, 1, "native mode never stops sound")
+soundCtx.Settings.ocularRiftNativeFix = false
+shooting = true
+sound:OnPostUpdate()
+eq(stops, 1, "legitimate sound untouched")
+shooting = false
+frame = 110
+sound:OnPostUpdate()
+eq(stops, 2, "legacy resumes")
+soundCtx.Settings.ocularRiftSoundFix = false
+sound:OnPostUpdate()
+eq(stops, 2, "disabled module")
+print("Ocular Rift native compatibility tests passed")
